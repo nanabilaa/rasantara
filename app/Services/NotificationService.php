@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\User;
 use App\Models\FoodLog;
+use App\Models\User;
 use App\Notifications\ActivityNotification;
 
 class NotificationService
@@ -14,7 +14,7 @@ class NotificationService
             $followed,
             $follower,
             'follow',
-            $follower->name . ' mulai mengikuti kamu.',
+            $follower->name.' mulai mengikuti kamu.',
             'user',
             $follower->id
         );
@@ -26,7 +26,7 @@ class NotificationService
             $foodLog->user,
             $liker,
             'like',
-            $liker->name . ' menyukai jurnal kulinermu.',
+            $liker->name.' menyukai jurnal kulinermu.',
             'food_log',
             $foodLog->id
         );
@@ -38,7 +38,7 @@ class NotificationService
             $foodLog->user,
             $commenter,
             'comment',
-            $commenter->name . ' mengomentari jurnal kulinermu.',
+            $commenter->name.' mengomentari jurnal kulinermu.',
             'food_log',
             $foodLog->id
         );
@@ -67,5 +67,3 @@ class NotificationService
         );
     }
 }
-
-

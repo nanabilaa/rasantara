@@ -42,4 +42,3 @@ class SearchController extends Controller
         ]);
     }
 }
-

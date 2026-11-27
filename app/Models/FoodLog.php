@@ -39,8 +39,9 @@ class FoodLog extends Model
     {
         return $this->hasMany(Like::class);
     }
+
     public function comments(): HasMany
-{
-    return $this->hasMany(Comment::class);
-}
+    {
+        return $this->hasMany(Comment::class);
+    }
 }

@@ -1,4 +1,5 @@
 <?php
+
 use App\Models\FoodLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,7 +36,7 @@ test('feed shows own and followed users public food logs', function () {
     $response->assertOk()
         ->assertJsonFragment(['id' => $ownLog->id])
         ->assertJsonFragment(['id' => $followedLog->id]);
-    
+
     $response->assertJsonMissing([
         'id' => $this->stranger->foodLogs()->first()->id,
     ]);

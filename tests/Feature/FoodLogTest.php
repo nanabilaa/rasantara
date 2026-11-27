@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
@@ -170,7 +170,8 @@ test('user can upload photo when creating food log', function () {
 
     $log = FoodLog::where('food_name', 'Rawon')->firstOrFail();
 
-Storage::disk('local')->assertExists($log->photo_path);});
+    Storage::disk('local')->assertExists($log->photo_path);
+});
 test('owner can access private food log photo', function () {
     Storage::fake('local');
 

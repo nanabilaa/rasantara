@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Notifications;
 
 use App\Models\User;
@@ -37,5 +36,3 @@ class ActivityNotification extends Notification
         ];
     }
 }
-
-

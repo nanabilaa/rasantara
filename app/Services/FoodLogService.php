@@ -25,7 +25,7 @@ class FoodLogService
         try {
             return $user->foodLogs()->create($data);
         } catch (Throwable $exception) {
-            if (!empty($data['photo_path'])) {
+            if (! empty($data['photo_path'])) {
                 Storage::disk('public')->delete(
                     $data['photo_path']
                 );

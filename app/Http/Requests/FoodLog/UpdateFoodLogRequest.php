@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\FoodLog;
 
-
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateFoodLogRequest extends FormRequest

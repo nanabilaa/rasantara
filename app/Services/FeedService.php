@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-
 use App\Models\FoodLog;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -33,4 +32,3 @@ class FeedService
             ->paginate(10);
     }
 }
-

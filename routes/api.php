@@ -1,16 +1,15 @@
 
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\FoodLogController;
-use App\Http\Controllers\Api\FollowController;
-use App\Http\Controllers\Api\FeedController;
-use App\Http\Controllers\Api\LikeController;
 use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\FeedController;
+use App\Http\Controllers\Api\FollowController;
+use App\Http\Controllers\Api\FoodLogController;
+use App\Http\Controllers\Api\LikeController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\SearchController;
+use Illuminate\Support\Facades\Route;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -19,36 +18,35 @@ Route::post('/login', [AuthController::class, 'login']);
 // Protected Routes
 Route::middleware('auth:sanctum')->group(function () {
 
-// Notification API
-Route::get('/notifications', [
-    NotificationController::class,
-    'index'
-]);
+    // Notification API
+    Route::get('/notifications', [
+        NotificationController::class,
+        'index',
+    ]);
 
-Route::get('/notifications/unread-count', [
-    NotificationController::class,
-    'unreadCount'
-]);
-Route::get(
-    '/food-logs/{foodLog}/photo',
-    [FoodLogController::class, 'photo']
-);
+    Route::get('/notifications/unread-count', [
+        NotificationController::class,
+        'unreadCount',
+    ]);
+    Route::get(
+        '/food-logs/{foodLog}/photo',
+        [FoodLogController::class, 'photo']
+    );
 
-Route::patch('/notifications/read-all', [
-    NotificationController::class,
-    'markAllAsRead'
-]);
+    Route::patch('/notifications/read-all', [
+        NotificationController::class,
+        'markAllAsRead',
+    ]);
 
-Route::patch('/notifications/{id}/read', [
-    NotificationController::class,
-    'markAsRead'
-]);
+    Route::patch('/notifications/{id}/read', [
+        NotificationController::class,
+        'markAsRead',
+    ]);
 
-Route::delete('/notifications/{id}', [
-    NotificationController::class,
-    'destroy'
-]);
-
+    Route::delete('/notifications/{id}', [
+        NotificationController::class,
+        'destroy',
+    ]);
 
     // Authentication
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -84,4 +82,3 @@ Route::delete('/notifications/{id}', [
     Route::get('/search/food-logs', [SearchController::class, 'foodLogs']);
 
 });
-

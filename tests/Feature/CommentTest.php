@@ -1,9 +1,8 @@
 <?php
 
-
-use App\Models\User;
-use App\Models\FoodLog;
 use App\Models\Comment;
+use App\Models\FoodLog;
+use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 
 test('user can add comment to public food log', function () {
@@ -15,7 +14,7 @@ test('user can add comment to public food log', function () {
     $this->postJson("/api/food-logs/{$foodLog->id}/comments", [
         'content' => 'Makanannya enak!',
     ])->assertCreated()
-      ->assertJsonPath('data.content', 'Makanannya enak!');
+        ->assertJsonPath('data.content', 'Makanannya enak!');
 });
 
 test('user can view comments on public food log', function () {
@@ -44,7 +43,7 @@ test('user can update own comment', function () {
     $this->putJson("/api/comments/{$comment->id}", [
         'content' => 'Komentar diperbarui.',
     ])->assertOk()
-      ->assertJsonPath('data.content', 'Komentar diperbarui.');
+        ->assertJsonPath('data.content', 'Komentar diperbarui.');
 });
 
 test('user cannot update another users comment', function () {

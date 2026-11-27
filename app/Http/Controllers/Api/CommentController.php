@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Comment;
 use App\Models\FoodLog;
 use App\Services\CommentService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CommentController extends Controller
 {

@@ -2,12 +2,11 @@
 
 namespace App\Http\Resources;
 
-
+use App\Models\FoodLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
-use App\Models\User;
-use App\Models\FoodLog;
 
 class FoodLogResource extends JsonResource
 {
@@ -36,66 +35,64 @@ class FoodLogResource extends JsonResource
             'updated_at' => $this->updated_at,
         ];
         test('owner can access private food log photo', function () {
-    Storage::fake('local');
+            Storage::fake('local');
 
-    $path = 'food-logs/private.jpg';
+            $path = 'food-logs/private.jpg';
 
-    Storage::disk('local')->put($path, 'fake-image-content');
+            Storage::disk('local')->put($path, 'fake-image-content');
 
-    $log = FoodLog::factory()
-        ->for($this->user)
-        ->create([
-            'visibility' => 'private',
-            'photo_path' => $path,
-        ]);
+            $log = FoodLog::factory()
+                ->for($this->user)
+                ->create([
+                    'visibility' => 'private',
+                    'photo_path' => $path,
+                ]);
 
-    $this->actingAs($this->user, 'sanctum')
-        ->get("/api/food-logs/{$log->id}/photo")
-        ->assertOk();
-});
+            $this->actingAs($this->user, 'sanctum')
+                ->get("/api/food-logs/{$log->id}/photo")
+                ->assertOk();
+        });
 
-test('other user can access public food log photo', function () {
-    Storage::fake('local');
+        test('other user can access public food log photo', function () {
+            Storage::fake('local');
 
-    $owner = User::factory()->create();
+            $owner = User::factory()->create();
 
-    $path = 'food-logs/public.jpg';
+            $path = 'food-logs/public.jpg';
 
-    Storage::disk('local')->put($path, 'fake-image-content');
+            Storage::disk('local')->put($path, 'fake-image-content');
 
-    $log = FoodLog::factory()
-        ->for($owner)
-        ->create([
-            'visibility' => 'public',
-            'photo_path' => $path,
-        ]);
+            $log = FoodLog::factory()
+                ->for($owner)
+                ->create([
+                    'visibility' => 'public',
+                    'photo_path' => $path,
+                ]);
 
-    $this->actingAs($this->user, 'sanctum')
-        ->get("/api/food-logs/{$log->id}/photo")
-        ->assertOk();
-});
+            $this->actingAs($this->user, 'sanctum')
+                ->get("/api/food-logs/{$log->id}/photo")
+                ->assertOk();
+        });
 
-test('other user cannot access private food log photo', function () {
-    Storage::fake('local');
+        test('other user cannot access private food log photo', function () {
+            Storage::fake('local');
 
-    $owner = User::factory()->create();
+            $owner = User::factory()->create();
 
-    $path = 'food-logs/private.jpg';
+            $path = 'food-logs/private.jpg';
 
-    Storage::disk('local')->put($path, 'fake-image-content');
+            Storage::disk('local')->put($path, 'fake-image-content');
 
-    $log = FoodLog::factory()
-        ->for($owner)
-        ->create([
-            'visibility' => 'private',
-            'photo_path' => $path,
-        ]);
+            $log = FoodLog::factory()
+                ->for($owner)
+                ->create([
+                    'visibility' => 'private',
+                    'photo_path' => $path,
+                ]);
 
-    $this->actingAs($this->user, 'sanctum')
-        ->get("/api/food-logs/{$log->id}/photo")
-        ->assertForbidden();
-});
+            $this->actingAs($this->user, 'sanctum')
+                ->get("/api/food-logs/{$log->id}/photo")
+                ->assertForbidden();
+        });
     }
-
-    
 }

@@ -23,7 +23,7 @@ class UserFactory extends Factory
 
         return [
             'name' => $name,
-            'username' => $usernameBase . '_' . fake()->unique()->numberBetween(100, 9999),
+            'username' => $usernameBase.'_'.fake()->unique()->numberBetween(100, 9999),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),

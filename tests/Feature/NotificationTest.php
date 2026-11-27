@@ -1,6 +1,5 @@
 <?php
 
-
 namespace Tests\Feature;
 
 use App\Models\User;
@@ -71,7 +70,7 @@ class NotificationTest extends TestCase
             $user->notify(new ActivityNotification(
                 actor: User::factory()->create(),
                 activity: 'follow',
-                message: 'Notifikasi ' . $i
+                message: 'Notifikasi '.$i
             ));
         }
 

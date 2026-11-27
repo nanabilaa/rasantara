@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\User;
 use App\Models\FoodLog;
+use App\Models\User;
 
 class SearchService
 {

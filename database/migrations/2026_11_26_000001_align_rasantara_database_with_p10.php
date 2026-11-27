@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Add username and backfill existing users.
-        if (!Schema::hasColumn('users', 'username')) {
+        if (! Schema::hasColumn('users', 'username')) {
             Schema::table('users', function (Blueprint $table) {
                 $table->string('username', 30)->nullable()->after('name');
             });
@@ -30,7 +30,7 @@ return new class extends Migration
                         ->value();
 
                     $username = ($base !== '' ? $base : 'user')
-                        . '_' . $user->id;
+                        .'_'.$user->id;
 
                     DB::table('users')
                         ->where('id', $user->id)
@@ -46,7 +46,7 @@ return new class extends Migration
         // 2. Rename consumed_at to eaten_at.
         if (
             Schema::hasColumn('food_logs', 'consumed_at') &&
-            !Schema::hasColumn('food_logs', 'eaten_at')
+            ! Schema::hasColumn('food_logs', 'eaten_at')
         ) {
             Schema::table('food_logs', function (Blueprint $table) {
                 $table->renameColumn('consumed_at', 'eaten_at');
@@ -56,7 +56,7 @@ return new class extends Migration
         // 3. Rename following_id to followed_id.
         if (
             Schema::hasColumn('follows', 'following_id') &&
-            !Schema::hasColumn('follows', 'followed_id')
+            ! Schema::hasColumn('follows', 'followed_id')
         ) {
             // Drop foreign keys FIRST.
             Schema::table('follows', function (Blueprint $table) {

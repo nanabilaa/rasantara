@@ -1,6 +1,6 @@
 <?php
-namespace App\Http\Controllers\Api;
 
+namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FoodLog\StoreFoodLogRequest;
@@ -8,27 +8,28 @@ use App\Http\Requests\FoodLog\UpdateFoodLogRequest;
 use App\Http\Resources\FoodLogResource;
 use App\Models\FoodLog;
 use App\Services\FoodLogService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class FoodLogController extends Controller
 {
     protected FoodLogService $foodLogService;
+
     public function photo(FoodLog $foodLog)
-{
-    $this->authorize('view', $foodLog);
+    {
+        $this->authorize('view', $foodLog);
 
-    abort_unless(
-        $foodLog->photo_path &&
-        Storage::disk('local')->exists($foodLog->photo_path),
-        404
-    );
+        abort_unless(
+            $foodLog->photo_path &&
+            Storage::disk('local')->exists($foodLog->photo_path),
+            404
+        );
 
-    return Storage::disk('local')->response(
-        $foodLog->photo_path
-    );
-}
+        return Storage::disk('local')->response(
+            $foodLog->photo_path
+        );
+    }
 
     public function __construct(FoodLogService $foodLogService)
     {

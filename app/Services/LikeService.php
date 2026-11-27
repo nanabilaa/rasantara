@@ -54,4 +54,3 @@ class LikeService
             ->exists();
     }
 }
-
