@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\ActivityNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -101,4 +102,31 @@ test('unauthenticated user cannot follow another user', function () {
     );
 
     $response->assertUnauthorized();
+});
+
+test('following a user creates notification for followed user', function () {
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson("/api/users/{$this->otherUser->id}/follow");
+
+    $response->assertOk();
+
+    $this->assertDatabaseHas('notifications', [
+        'notifiable_id' => $this->otherUser->id,
+        'notifiable_type' => User::class,
+        'type' => ActivityNotification::class,
+    ]);
+});
+
+test('duplicate follow does not create duplicate notification', function () {
+    $this->actingAs($this->user, 'sanctum')
+        ->postJson("/api/users/{$this->otherUser->id}/follow");
+
+    $this->actingAs($this->user, 'sanctum')
+        ->postJson("/api/users/{$this->otherUser->id}/follow");
+
+    expect(
+        $this->otherUser->notifications()
+            ->where('type', ActivityNotification::class)
+            ->count()
+    )->toBe(1);
 });

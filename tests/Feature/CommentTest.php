@@ -116,3 +116,42 @@ test('unauthenticated user cannot comment', function () {
         'content' => 'Komentar.',
     ])->assertUnauthorized();
 });
+
+test('commenting on a food log creates notification for its owner', function () {
+    $owner = User::factory()->create();
+    $commenter = User::factory()->create();
+
+    $foodLog = FoodLog::factory()
+        ->for($owner)
+        ->public()
+        ->create();
+
+    Sanctum::actingAs($commenter);
+
+    $this->postJson("/api/food-logs/{$foodLog->id}/comments", [
+        'content' => 'Makanannya enak!',
+    ])->assertCreated();
+
+    $this->assertDatabaseHas('notifications', [
+        'notifiable_id' => $owner->id,
+        'notifiable_type' => User::class,
+        'type' => \App\Notifications\ActivityNotification::class,
+    ]);
+});
+
+test('commenting on own food log does not create notification', function () {
+    $user = User::factory()->create();
+
+    $foodLog = FoodLog::factory()
+        ->for($user)
+        ->public()
+        ->create();
+
+    Sanctum::actingAs($user);
+
+    $this->postJson("/api/food-logs/{$foodLog->id}/comments", [
+        'content' => 'Catatan untuk diri sendiri.',
+    ])->assertCreated();
+
+    expect($user->notifications()->count())->toBe(0);
+});

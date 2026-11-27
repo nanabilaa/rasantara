@@ -139,3 +139,30 @@ test('like count reflects multiple users', function () {
             'likes_count' => 2,
         ]);
 });
+
+test('liking a food log creates notification for its owner', function () {
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson("/api/food-logs/{$this->foodLog->id}/like");
+
+    $response->assertOk();
+
+    $this->assertDatabaseHas('notifications', [
+        'notifiable_id' => $this->owner->id,
+        'notifiable_type' => User::class,
+        'type' => \App\Notifications\ActivityNotification::class,
+    ]);
+});
+
+test('duplicate like does not create duplicate notification', function () {
+    $this->actingAs($this->user, 'sanctum')
+        ->postJson("/api/food-logs/{$this->foodLog->id}/like");
+
+    $this->actingAs($this->user, 'sanctum')
+        ->postJson("/api/food-logs/{$this->foodLog->id}/like");
+
+    expect(
+        $this->owner->notifications()
+            ->where('type', \App\Notifications\ActivityNotification::class)
+            ->count()
+    )->toBe(1);
+});
