@@ -26,7 +26,7 @@ class FoodLogService
             return $user->foodLogs()->create($data);
         } catch (Throwable $exception) {
             if (! empty($data['photo_path'])) {
-                Storage::disk('public')->delete(
+                Storage::disk('local')->delete(
                     $data['photo_path']
                 );
             }
@@ -58,13 +58,13 @@ class FoodLogService
             $foodLog->update($data);
 
             if ($newPhoto && $oldPhoto) {
-                Storage::disk('public')->delete($oldPhoto);
+                Storage::disk('local')->delete($oldPhoto);
             }
 
             return $foodLog->fresh();
         } catch (Throwable $exception) {
             if ($newPhoto) {
-                Storage::disk('public')->delete($newPhoto);
+                Storage::disk('local')->delete($newPhoto);
             }
 
             throw $exception;
@@ -78,7 +78,7 @@ class FoodLogService
         $foodLog->delete();
 
         if ($photo) {
-            Storage::disk('public')->delete($photo);
+            Storage::disk('local')->delete($photo);
         }
     }
 }
