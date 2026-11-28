@@ -1,11 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::get('/', function () {
-    return response()->json([
-        'app' => 'Rasantara API',
-        'status' => 'running',
-        'version' => '1.0.0',
-    ]);
+    return Inertia::render('welcome');
 });
