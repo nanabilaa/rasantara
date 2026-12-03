@@ -8,28 +8,20 @@ class BrandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          // Ganti dengan logo asli: Image.asset('assets/logo.png')
-          child: const Icon(Icons.restaurant, size: 38, color: AppColors.primary),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Rasantara',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
+        Image.asset(
+          'assets/images/logo.png',
+          height: 56,
+          // Kalau logo belum ditaruh / belum didaftarkan, tampil ikon cadangan.
+          errorBuilder: (_, __, ___) => const Icon(
+            Icons.restaurant,
+            size: 48,
             color: AppColors.primary,
           ),
         ),
+        const SizedBox(height: 8),
         const Text(
-          'Arsip Rasa Nusantara',
-          style: TextStyle(color: AppColors.muted),
+          'Jurnal Kuliner Nusantara',
+          style: TextStyle(fontSize: 12, color: AppColors.muted),
         ),
       ],
     );

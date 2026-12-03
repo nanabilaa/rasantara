@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../providers/auth_provider.dart';
 import '../providers/feed_provider.dart';
 import '../widgets/food_log_card.dart';
+import 'catat_rasa_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -127,7 +128,11 @@ class _HomeViewState extends State<_HomeView> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: 0,
         onDestinationSelected: (i) {
-          if (i != 0) {
+          if (i == 2) {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const CatatRasaScreen()),
+            );
+          } else if (i != 0) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Halaman ini belum dibuat.')),
             );
