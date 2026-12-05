@@ -27,6 +27,16 @@ class RasantaraApp extends StatelessWidget {
         title: 'Rasantara',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        builder: (context, child) {
+          return Container(
+            color: const Color(0xFFE9EDF5),
+            alignment: Alignment.center,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: child,
+            ),
+          );
+        },
         home: const AuthGate(),
       ),
     );

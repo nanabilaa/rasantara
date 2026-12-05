@@ -1,25 +1,25 @@
-import '../core/config.dart';
-
 class FoodLog {
   final int id;
+  final int userId;
   final String foodName;
   final String? placeName;
   final String? eatenAt;
   final double rating;
   final String? review;
-  final bool hasPhoto;
+  final String? photoPath;
   final String visibility;
   final String authorName;
   final String authorUsername;
 
   FoodLog({
     required this.id,
+    required this.userId,
     required this.foodName,
     this.placeName,
     this.eatenAt,
     required this.rating,
     this.review,
-    required this.hasPhoto,
+    this.photoPath,
     required this.visibility,
     required this.authorName,
     required this.authorUsername,
@@ -27,24 +27,39 @@ class FoodLog {
 
   factory FoodLog.fromJson(Map<String, dynamic> json) {
     final user = json['user'] as Map<String, dynamic>?;
+    final photoUrlFromApi = json['photo_url']?.toString();
+    final photoPathFromApi = json['photo_path']?.toString();
     return FoodLog(
       id: json['id'] as int,
+      userId: (json['user_id'] as num?)?.toInt() ??
+          (user?['id'] as num?)?.toInt() ??
+          0,
       foodName: json['food_name']?.toString() ?? '',
       placeName: json['place_name']?.toString(),
       eatenAt: json['eaten_at']?.toString(),
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
       review: json['review']?.toString(),
-      hasPhoto: json['photo_url'] != null,
+      photoPath: (photoUrlFromApi != null && photoUrlFromApi.isNotEmpty)
+          ? photoUrlFromApi
+          : photoPathFromApi,
       visibility: json['visibility']?.toString() ?? 'public',
       authorName: user?['name']?.toString() ?? 'Pengguna',
       authorUsername: user?['username']?.toString() ?? '',
     );
   }
 
-  // Backend membangun photo_url dari APP_URL (localhost), yang tidak bisa
-  // dijangkau emulator. Jadi alamat foto dibuat sendiri dari baseUrl.
-  String? get photoUrl =>
-      hasPhoto ? '${AppConfig.baseUrl}/food-logs/$id/photo' : null;
+  String? get photoUrl {
+    final path = photoPath?.trim();
+    if (path == null || path.isEmpty) {
+      return null;
+    }
+
+    if (path.startsWith('http')) {
+      return path;
+    }
+
+    return 'http://127.0.0.1:8000/api/food-logs/$id/photo';
+  }
 
   String get eatenAtLabel {
     final d = DateTime.tryParse(eatenAt ?? '');

@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import '../core/api_client.dart';
 import '../core/theme.dart';
+import '../models/food_log.dart';
+import '../widgets/auth_network_image.dart';
 import '../widgets/labeled_field.dart';
 import 'dart:typed_data';
 
 class CatatRasaScreen extends StatefulWidget {
-  const CatatRasaScreen({super.key});
+  const CatatRasaScreen({super.key, this.existingLog});
+
+  final FoodLog? existingLog;
 
   @override
   State<CatatRasaScreen> createState() => _CatatRasaScreenState();
@@ -26,7 +32,7 @@ class _CatatRasaScreenState extends State<CatatRasaScreen> {
   int _rating = 5;
   bool _isPublic = true;
   bool _saving = false;
-  String _province = 'Jawa Timur'; // TODO: ambil dari pilihan/lokasi
+  String _province = 'Jawa Timur';
 
   static const _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
@@ -40,9 +46,21 @@ class _CatatRasaScreenState extends State<CatatRasaScreen> {
     5: 'Sangat Memuaskan',
   };
 
+  bool get _isEdit => widget.existingLog != null;
+
   @override
   void initState() {
     super.initState();
+    final log = widget.existingLog;
+    if (log != null) {
+      _nameC.text = log.foodName;
+      _placeC.text = log.placeName ?? '';
+      _reviewC.text = log.review ?? '';
+      _rating = log.rating.round().clamp(1, 5);
+      _isPublic = log.visibility == 'public';
+      final parsed = DateTime.tryParse(log.eatenAt ?? '');
+      if (parsed != null) _date = parsed;
+    }
     _dateC.text = _formatDate(_date);
   }
 
@@ -87,23 +105,52 @@ class _CatatRasaScreenState extends State<CatatRasaScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
 
-    // TODO: hubungkan ke backend (FeedProvider / ApiClient).
-    // Data yang sudah siap dikirim:
-    //   nama       : _nameC.text.trim()
-    //   tempat     : _placeC.text.trim()
-    //   tanggal    : _date
-    //   rating     : _rating
-    //   ulasan     : _reviewC.text.trim()
-    //   publik     : _isPublic
-    //   provinsi   : _province
-    //   foto       : _photo (XFile?)
-    await Future.delayed(const Duration(milliseconds: 600));
+    try {
+      final api = context.read<ApiClient>();
+      if (_isEdit) {
+        await api.updateFoodLogMultipart(
+          id: widget.existingLog!.id,
+          foodName: _nameC.text.trim(),
+          place: _placeC.text.trim(),
+          review: _reviewC.text.trim(),
+          rating: _rating,
+          isPublic: _isPublic,
+          date: _date.toIso8601String(),
+          photo: _photo,
+        );
+      } else {
+        await api.createFoodLogMultipart(
+          foodName: _nameC.text.trim(),
+          place: _placeC.text.trim(),
+          review: _reviewC.text.trim(),
+          rating: _rating,
+          isPublic: _isPublic,
+          date: _date.toIso8601String(),
+          photo: _photo,
+        );
+      }
 
-    if (!mounted) return;
-    setState(() => _saving = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Catatan rasa tersimpan (contoh)')),
-    );
+      if (!mounted) return;
+      setState(() => _saving = false);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isEdit
+                ? 'Catatan rasa berhasil diperbarui!'
+                : 'Catatan rasa berhasil disimpan!',
+          ),
+        ),
+      );
+
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menyimpan: $e')),
+      );
+    }
   }
 
   @override
@@ -114,8 +161,8 @@ class _CatatRasaScreenState extends State<CatatRasaScreen> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('Catat',
-            style: TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(_isEdit ? 'Edit Catatan' : 'Catat',
+            style: const TextStyle(fontWeight: FontWeight.w700)),
         centerTitle: true,
         actions: const [
           Padding(
@@ -152,10 +199,11 @@ class _CatatRasaScreenState extends State<CatatRasaScreen> {
                     _buildPhoto(),
                     const SizedBox(height: 16),
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -220,6 +268,9 @@ class _CatatRasaScreenState extends State<CatatRasaScreen> {
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
                       onPressed: _saving ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.accent,
+                      ),
                       icon: _saving
                           ? const SizedBox(
                               height: 18,
@@ -228,7 +279,9 @@ class _CatatRasaScreenState extends State<CatatRasaScreen> {
                                   strokeWidth: 2, color: Colors.white),
                             )
                           : const Icon(Icons.bookmark_border, size: 18),
-                      label: const Text('Simpan Catatan Rasa'),
+                      label: Text(
+                        _isEdit ? 'Simpan Perubahan' : 'Simpan Catatan Rasa',
+                      ),
                     ),
                   ],
                 ),
@@ -242,68 +295,110 @@ class _CatatRasaScreenState extends State<CatatRasaScreen> {
 
   Widget _buildPhoto() {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        height: 190,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            _photoBytes != null
-                ? Image.memory(_photoBytes!, fit: BoxFit.cover)
-                : Container(
-                    color: AppColors.field,
-                    child: const Icon(Icons.restaurant,
-                        size: 48, color: AppColors.muted),
-                  ),
-            Positioned(
-              top: 10,
-              right: 10,
-              child: Material(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: _pickPhoto,
-                  child: const Padding(
+      borderRadius: BorderRadius.circular(20),
+      child: Material(
+        color: AppColors.field,
+        child: InkWell(
+          onTap: _pickPhoto,
+          child: SizedBox(
+            height: 200,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _photoBytes != null
+                    ? Image.memory(_photoBytes!, fit: BoxFit.cover)
+                    : (widget.existingLog?.photoUrl != null &&
+                            widget.existingLog!.photoUrl!.isNotEmpty)
+                        ? AuthNetworkImage(
+                            url: widget.existingLog!.photoUrl!,
+                            token: context.read<ApiClient>().token,
+                            height: 200,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          )
+                        : Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.field,
+                          border: Border.all(color: AppColors.border),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_a_photo_outlined,
+                              size: 40,
+                              color: AppColors.primary,
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              'Ketuk untuk tambah foto makanan',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Container(
                     padding:
-                        EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.photo_camera_outlined,
+                        const Icon(Icons.photo_camera_outlined,
                             size: 14, color: AppColors.primary),
-                        SizedBox(width: 4),
-                        Text('Ganti Foto',
-                            style: TextStyle(
+                        const SizedBox(width: 4),
+                        Text(
+                          _photoBytes != null ? 'Ganti Foto' : 'Pilih Foto',
+                          style: const TextStyle(
+                              fontSize: 11, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  bottom: 10,
+                  left: 10,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.location_on,
+                            size: 14, color: AppColors.accent),
+                        const SizedBox(width: 4),
+                        Text(_province,
+                            style: const TextStyle(
                                 fontSize: 11, fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-            Positioned(
-              bottom: 10,
-              left: 10,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.location_on,
-                        size: 14, color: AppColors.primary),
-                    const SizedBox(width: 4),
-                    Text(_province, style: const TextStyle(fontSize: 11)),
-                  ],
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
