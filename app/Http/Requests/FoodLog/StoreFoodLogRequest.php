@@ -48,6 +48,14 @@ class StoreFoodLogRequest extends FormRequest
                 'required',
                 'in:public,private',
             ],
+            'hashtags' => [
+                'nullable',
+                'array',
+            ],
+            'hashtags.*' => [
+                'string',
+                'max:50',
+            ],
         ];
     }
 }

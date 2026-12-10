@@ -55,6 +55,15 @@ class UpdateFoodLogRequest extends FormRequest
                 'required',
                 'in:public,private',
             ],
+            'hashtags' => [
+                'sometimes',
+                'nullable',
+                'array',
+            ],
+            'hashtags.*' => [
+                'string',
+                'max:50',
+            ],
         ];
     }
 }

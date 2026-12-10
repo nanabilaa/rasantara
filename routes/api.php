@@ -1,13 +1,15 @@
-
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\FeedController;
 use App\Http\Controllers\Api\FollowController;
 use App\Http\Controllers\Api\FoodLogController;
+use App\Http\Controllers\Api\HashtagController;
 use App\Http\Controllers\Api\LikeController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\SearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,9 +50,13 @@ Route::middleware('auth:sanctum')->group(function () {
         'destroy',
     ]);
 
-    // Authentication
+    // Authentication & Profile
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::patch('/profile', [ProfileController::class, 'update']);
+    Route::get('/users/{user}', [ProfileController::class, 'show']);
+    Route::get('/users/{user}/avatar', [ProfileController::class, 'avatar']);
+    Route::get('/users/{user}/food-logs', [ProfileController::class, 'foodLogs']);
 
     // Food Logs
     Route::apiResource('food-logs', FoodLogController::class);
@@ -70,6 +76,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/food-logs/{foodLog}/like', [LikeController::class, 'like']);
     Route::delete('/food-logs/{foodLog}/like', [LikeController::class, 'unlike']);
 
+    // Bookmark System
+    Route::get('/bookmarks', [BookmarkController::class, 'index']);
+    Route::post('/food-logs/{foodLog}/bookmark', [BookmarkController::class, 'store']);
+    Route::delete('/food-logs/{foodLog}/bookmark', [BookmarkController::class, 'destroy']);
+
     // Comment System
     Route::get('/food-logs/{foodLog}/comments', [CommentController::class, 'index']);
     Route::post('/food-logs/{foodLog}/comments', [CommentController::class, 'store']);
@@ -80,5 +91,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Search & Discovery
     Route::get('/search/users', [SearchController::class, 'users']);
     Route::get('/search/food-logs', [SearchController::class, 'foodLogs']);
+    Route::get('/hashtags', [HashtagController::class, 'index']);
+    Route::get('/hashtags/{tag}/food-logs', [HashtagController::class, 'foodLogs']);
 
 });

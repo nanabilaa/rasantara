@@ -13,6 +13,10 @@ class FollowUserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'username' => $this->username,
+            'bio' => $this->bio,
+            'avatar_url' => $this->avatar_path
+                ? url("/api/users/{$this->id}/avatar").'?v='.urlencode((string) ($this->updated_at?->timestamp ?? ''))
+                : null,
         ];
     }
 }

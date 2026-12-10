@@ -42,3 +42,19 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+# Secrets, keystores, and mobile build artifacts
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+mobile/android/key.properties
+mobile/android/local.properties
+mobile/android/.kotlin/
+mobile/android/build/
+*.apk
+*.aab
+.DS_Store
+/storage/inertia-devtools/

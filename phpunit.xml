@@ -18,6 +18,8 @@
         </include>
     </source>
     <php>
+    <env name="RASANTARA_ALLOWED_EMAILS"
+     value="newuser@example.com,nabila@rasantara.com,ida@rasantara.com,tania@rasantara.com,sunny@rasantara.com"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

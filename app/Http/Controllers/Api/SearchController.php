@@ -22,7 +22,8 @@ class SearchController extends Controller
         return response()->json([
             'message' => 'Pencarian pengguna berhasil.',
             'data' => $this->searchService->searchUsers(
-                $validated['q']
+                $validated['q'],
+                $request->user()
             ),
         ]);
     }

@@ -15,17 +15,15 @@ class FeedController extends Controller
 
     public function index(Request $request)
     {
-        $feed = $this->feedService->followingFeed(
-            $request->user()
+        return FoodLogResource::collection(
+            $this->feedService->followingFeed($request->user())
         );
-
-        return FoodLogResource::collection($feed);
     }
 
     public function explore()
     {
-        $feed = $this->feedService->explore();
-
-        return FoodLogResource::collection($feed);
+        return FoodLogResource::collection(
+            $this->feedService->explore()
+        );
     }
 }

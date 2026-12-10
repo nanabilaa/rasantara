@@ -45,6 +45,8 @@ class FoodLogController extends Controller
         $this->authorize('viewAny', FoodLog::class);
 
         $logs = FoodLog::where('user_id', $request->user()->id)
+            ->with('user:id,name,username,avatar_path,updated_at')
+            ->withCount('likes')
             ->latest()
             ->paginate(10);
 
@@ -64,7 +66,7 @@ class FoodLogController extends Controller
             $request->validated()
         );
 
-        $log->load('user');
+        $log->load('user')->loadCount('likes');
 
         return (new FoodLogResource($log))
             ->additional([
@@ -82,7 +84,7 @@ class FoodLogController extends Controller
     {
         $this->authorize('view', $foodLog);
 
-        $foodLog->load('user');
+        $foodLog->load('user')->loadCount('likes');
 
         return new FoodLogResource($foodLog);
     }
@@ -102,7 +104,7 @@ class FoodLogController extends Controller
             $request->validated()
         );
 
-        $updatedLog->load('user');
+        $updatedLog->load('user')->loadCount('likes');
 
         return (new FoodLogResource($updatedLog))
             ->additional([
